@@ -1,0 +1,1382 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT CHAOS 2.0</title>
+
+<style>
+:root {
+    --bg:#10101d;
+    --panel:#1d1d30;
+    --accent:#a56cff;
+    --text:#ffffff;
+    --muted:#aaaac0;
+    --border:#393951;
+}
+
+* {box-sizing:border-box}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+    transition:.25s;
+}
+
+header {
+    background:var(--panel);
+    padding:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:2px solid var(--accent);
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+header h1 {margin:0;color:var(--accent)}
+
+.layout {display:flex;min-height:calc(100vh - 75px)}
+
+nav {
+    width:220px;
+    background:var(--panel);
+    padding:15px;
+    flex-shrink:0;
+}
+
+nav button {
+    display:block;
+    width:100%;
+    padding:12px;
+    margin-bottom:7px;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:var(--text);
+    text-align:left;
+    cursor:pointer;
+}
+
+nav button:hover,nav button.active {
+    background:var(--accent);
+    color:white;
+}
+
+main {padding:25px;flex:1;min-width:0}
+
+.page {display:none;animation:appear .3s}
+.page.active {display:block}
+
+@keyframes appear {
+    from {opacity:0;transform:translateY(8px)}
+    to {opacity:1;transform:translateY(0)}
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:15px;
+}
+
+.card {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:20px;
+    margin-bottom:16px;
+    min-width:0;
+}
+
+.card h3 {color:var(--accent);margin-top:0}
+
+.stat {font-size:30px;font-weight:bold;overflow-wrap:anywhere}
+
+.action {
+    background:var(--accent);
+    color:white;
+    border:0;
+    border-radius:8px;
+    padding:11px 16px;
+    margin:4px;
+    cursor:pointer;
+}
+
+.action:hover {filter:brightness(1.2)}
+
+input,textarea,select {
+    width:100%;
+    padding:11px;
+    margin:6px 0;
+    border-radius:7px;
+    border:1px solid var(--border);
+    background:var(--bg);
+    color:var(--text);
+}
+
+textarea {min-height:120px;resize:vertical}
+
+#colorBox {
+    height:130px;
+    border-radius:12px;
+    margin:15px 0;
+    background:var(--accent);
+}
+
+.muted {color:var(--muted)}
+.big {font-size:42px;font-weight:bold;color:var(--accent)}
+.progress {
+    height:12px;
+    background:var(--bg);
+    border-radius:20px;
+    overflow:hidden;
+    margin:12px 0;
+}
+.progress div {
+    height:100%;
+    background:var(--accent);
+    width:0%;
+    transition:.3s;
+}
+
+.task {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px;
+    border-bottom:1px solid var(--border);
+}
+.task input {width:auto}
+.task span {flex:1;overflow-wrap:anywhere}
+.done {text-decoration:line-through;color:var(--muted)}
+
+.result {
+    color:var(--accent);
+    font-size:20px;
+    min-height:30px;
+    overflow-wrap:anywhere;
+}
+
+footer {
+    padding:20px;
+    text-align:center;
+    color:var(--muted);
+}
+
+#toast {
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:var(--accent);
+    color:white;
+    padding:14px 20px;
+    border-radius:10px;
+    display:none;
+    z-index:20;
+}
+
+@media(max-width:700px) {
+    .layout {flex-direction:column}
+    nav {
+        width:100%;
+        display:flex;
+        overflow-x:auto;
+        gap:5px;
+    }
+    nav button {min-width:125px;margin:0}
+    main {padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚡ PROJECT CHAOS 2.0</h1>
+    <div id="clock">Loading...</div>
+</header>
+
+<div class="layout">
+
+<nav id="navigation">
+    <button class="active" onclick="showPage('home',this)">🏠 Dashboard</button>
+    <button onclick="showPage('random',this)">🎲 Random generator</button>
+    <button onclick="showPage('games',this)">🎮 Mini games</button>
+    <button onclick="showPage('colors',this)">🎨 Color laboratory</button>
+    <button onclick="showPage('notes',this)">📝 Notes</button>
+    <button onclick="showPage('calculator',this)">🧮 Calculator</button>
+    <button onclick="showPage('tasks',this)">📋 Task manager</button>
+    <button onclick="showPage('tools',this)">🛠️ Extra tools</button>
+    <button onclick="showPage('calendar',this)">📅 Calendar</button>
+    <button onclick="showPage('simulator',this)">🌎 Simulator</button>
+    <button onclick="showPage('achievements',this)">🏆 Achievements</button>
+    <button onclick="showPage('settings',this)">⚙️ Settings</button>
+    <button onclick="secret()">🔒 Secret room</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="home" class="page active">
+    <h2>Welcome to Project Chaos.</h2>
+    <p class="muted">An unnecessarily complicated website.</p>
+
+    <div class="grid">
+        <div class="card">
+            <h3>Current time</h3>
+            <div class="stat" id="time">--:--:--</div>
+        </div>
+
+        <div class="card">
+            <h3>Total clicks</h3>
+            <div class="stat" id="clicks">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Random number</h3>
+            <div class="stat" id="number">?</div>
+            <button class="action" onclick="randomNumber()">Generate</button>
+        </div>
+
+        <div class="card">
+            <h3>Tasks completed</h3>
+            <div class="stat" id="taskStat">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Achievements</h3>
+            <div class="stat" id="achievementStat">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Website uptime</h3>
+            <div class="stat" id="uptime">0s</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Daily nonsense</h3>
+        <p id="quote">Loading...</p>
+        <button class="action" onclick="newQuote()">New nonsense</button>
+    </div>
+
+    <div class="card">
+        <h3>Website search</h3>
+        <input id="siteSearch" placeholder="Search for a feature..." oninput="searchPages()">
+        <div id="searchResults" class="muted"></div>
+    </div>
+</section>
+
+<!-- RANDOM -->
+<section id="random" class="page">
+    <h2>🎲 Random generator</h2>
+
+    <div class="card">
+        <h3>Generate something</h3>
+        <div id="result" class="result">Nothing generated yet.</div>
+
+        <button class="action" onclick="generate('name')">Name</button>
+        <button class="action" onclick="generate('number')">Number</button>
+        <button class="action" onclick="generate('word')">Word</button>
+        <button class="action" onclick="generate('sentence')">Sentence</button>
+        <button class="action" onclick="generate('animal')">Animal</button>
+        <button class="action" onclick="generate('planet')">Planet</button>
+        <button class="action" onclick="generate('job')">Random job</button>
+        <button class="action" onclick="generate('color')">Color name</button>
+    </div>
+
+    <div class="card">
+        <h3>Random password generator</h3>
+        <input id="passLength" type="number" value="16" min="4" max="64">
+        <button class="action" onclick="password()">Generate password</button>
+        <p id="passwordResult" class="result"></p>
+    </div>
+
+    <div class="card">
+        <h3>Coin flipper</h3>
+        <div class="big" id="coin">?</div>
+        <button class="action" onclick="flipCoin()">Flip coin</button>
+    </div>
+
+    <div class="card">
+        <h3>Dice roller</h3>
+        <div class="big" id="dice">?</div>
+        <button class="action" onclick="rollDice()">Roll dice</button>
+    </div>
+</section>
+
+<!-- GAMES -->
+<section id="games" class="page">
+    <h2>🎮 Mini games</h2>
+
+    <div class="card">
+        <h3>Number guessing</h3>
+        <p>Guess a number between 1 and 100.</p>
+        <input id="guess" type="number" placeholder="Your guess">
+        <button class="action" onclick="checkGuess()">Guess</button>
+        <button class="action" onclick="newGame()">New game</button>
+        <p id="guessResult"></p>
+        <p id="guessAttempts">Attempts: 0</p>
+    </div>
+
+    <div class="card">
+        <h3>Click challenge</h3>
+        <div class="stat" id="score">0</div>
+        <button class="action" onclick="scoreClick()">CLICK ME!</button>
+        <button class="action" onclick="resetScore()">Reset</button>
+        <p>Personal best: <span id="bestScore">0</span></p>
+    </div>
+
+    <div class="card">
+        <h3>Reaction test</h3>
+        <p id="reactionMessage">Press start when you're ready.</p>
+        <button class="action" onclick="startReaction()">Start</button>
+        <button class="action" onclick="stopReaction()">Click when green!</button>
+        <p id="reactionResult"></p>
+    </div>
+</section>
+
+<!-- COLORS -->
+<section id="colors" class="page">
+    <h2>🎨 Color laboratory</h2>
+
+    <div class="card">
+        <h3>Random color generator</h3>
+        <div id="colorBox"></div>
+        <p id="colorCode">#A56CFF</p>
+        <button class="action" onclick="newColor()">Generate color</button>
+        <button class="action" onclick="copyColor()">Copy color</button>
+    </div>
+
+    <div class="card">
+        <h3>Color mixer</h3>
+        <input type="color" id="colorOne" value="#ff0000">
+        <input type="color" id="colorTwo" value="#0000ff">
+        <button class="action" onclick="mixColors()">Mix colors</button>
+        <div id="mixBox" style="height:80px;border-radius:10px"></div>
+        <p id="mixResult"></p>
+    </div>
+</section>
+
+<!-- NOTES -->
+<section id="notes" class="page">
+    <h2>📝 Personal notebook</h2>
+
+    <div class="card">
+        <textarea id="notesText" placeholder="Write absolutely anything..."></textarea>
+        <button class="action" onclick="saveNotes()">Save notes</button>
+        <button class="action" onclick="clearNotes()">Clear notes</button>
+        <p id="saveStatus"></p>
+    </div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calculator" class="page">
+    <h2>🧮 Calculator</h2>
+
+    <div class="card">
+        <input id="calcDisplay" placeholder="Example: (10+5)*3">
+        <button class="action" onclick="calculate()">Calculate</button>
+        <p id="calcResult" class="result">Result appears here.</p>
+    </div>
+
+    <div class="card">
+        <h3>Quick calculations</h3>
+        <button class="action" onclick="quickCalc('pi')">Pi</button>
+        <button class="action" onclick="quickCalc('square')">Square root of 144</button>
+        <button class="action" onclick="quickCalc('random')">Random decimal</button>
+        <p id="quickResult"></p>
+    </div>
+</section>
+
+<!-- TASK MANAGER -->
+<section id="tasks" class="page">
+    <h2>📋 Task manager</h2>
+
+    <div class="card">
+        <h3>Add a task</h3>
+        <input id="taskInput" placeholder="What needs to be done?">
+        <select id="taskPriority">
+            <option>Normal</option>
+            <option>Important</option>
+            <option>Urgent</option>
+        </select>
+        <button class="action" onclick="addTask()">Add task</button>
+    </div>
+
+    <div class="card">
+        <h3>Your tasks</h3>
+        <div id="taskList"></div>
+        <p id="taskProgress"></p>
+        <div class="progress"><div id="taskBar"></div></div>
+        <button class="action" onclick="clearCompleted()">Remove completed</button>
+    </div>
+</section>
+
+<!-- EXTRA TOOLS -->
+<section id="tools" class="page">
+    <h2>🛠️ Extra tools</h2>
+
+    <div class="card">
+        <h3>Stopwatch</h3>
+        <div class="big" id="stopwatch">00:00.0</div>
+        <button class="action" onclick="startWatch()">Start</button>
+        <button class="action" onclick="pauseWatch()">Pause</button>
+        <button class="action" onclick="resetWatch()">Reset</button>
+    </div>
+
+    <div class="card">
+        <h3>Countdown timer</h3>
+        <input id="timerSeconds" type="number" min="1" value="60">
+        <div class="big" id="timerDisplay">60</div>
+        <button class="action" onclick="startTimer()">Start timer</button>
+        <button class="action" onclick="stopTimer()">Stop timer</button>
+    </div>
+
+    <div class="card">
+        <h3>Sound laboratory</h3>
+        <button class="action" onclick="sound(440)">Sound 1</button>
+        <button class="action" onclick="sound(660)">Sound 2</button>
+        <button class="action" onclick="sound(880)">Sound 3</button>
+        <button class="action" onclick="sound(220)">Sound 4</button>
+        <p class="muted">Sounds are generated directly in your browser.</p>
+    </div>
+
+    <div class="card">
+        <h3>Text analyzer</h3>
+        <textarea id="analyzeText" placeholder="Paste text here..."></textarea>
+        <button class="action" onclick="analyze()">Analyze text</button>
+        <p id="analysisResult"></p>
+    </div>
+</section>
+
+<!-- CALENDAR -->
+<section id="calendar" class="page">
+    <h2>📅 Calendar</h2>
+
+    <div class="card">
+        <h3 id="monthTitle"></h3>
+        <button class="action" onclick="changeMonth(-1)">Previous</button>
+        <button class="action" onclick="changeMonth(1)">Next</button>
+        <div id="calendarGrid" class="grid"></div>
+    </div>
+</section>
+
+<!-- SIMULATOR -->
+<section id="simulator" class="page">
+    <h2>🌎 Random environment simulator</h2>
+
+    <div class="card">
+        <h3>Generate a fictional environment</h3>
+        <div class="big" id="environment">?</div>
+        <p id="environmentDescription">Nothing generated yet.</p>
+        <button class="action" onclick="environment()">Generate environment</button>
+    </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements" class="page">
+    <h2>🏆 Achievements</h2>
+
+    <div class="card">
+        <h3>Your collection</h3>
+        <p>Achievements unlock as you explore the website.</p>
+        <div id="achievementList"></div>
+    </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="page">
+    <h2>⚙️ Settings</h2>
+
+    <div class="card">
+        <h3>Accent color</h3>
+        <input type="color" id="accentPicker" value="#a56cff">
+        <button class="action" onclick="changeAccent()">Apply color</button>
+    </div>
+
+    <div class="card">
+        <h3>Appearance</h3>
+        <button class="action" onclick="toggleTheme()">Switch dark/light mode</button>
+        <p id="themeStatus"></p>
+    </div>
+
+    <div class="card">
+        <h3>Data management</h3>
+        <button class="action" onclick="exportData()">Export data</button>
+        <button class="action" onclick="document.getElementById('importFile').click()">Import data</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(event)">
+        <button class="action" onclick="resetEverything()">Reset website data</button>
+    </div>
+
+    <div class="card">
+        <h3>About</h3>
+        <p>Project Chaos 2.0</p>
+        <p>Built using HTML, CSS and JavaScript.</p>
+        <p>Version: 2.0.0</p>
+    </div>
+</section>
+
+<!-- SECRET ROOM -->
+<section id="secretRoom" class="page">
+    <h2>🔓 SECRET ROOM</h2>
+
+    <div class="card">
+        <h3>You found the secret room!</h3>
+        <p>There is absolutely no reason for this room to exist.</p>
+        <button class="action" onclick="spin()">Spin the universe</button>
+        <button class="action" onclick="document.body.style.transform='none'">Fix universe</button>
+        <button class="action" onclick="secretMessage()">Mystery button</button>
+        <p id="secretMessage"></p>
+    </div>
+</section>
+
+</main>
+</div>
+
+<footer>
+    PROJECT CHAOS 2.0 © 2026 | No purpose. Endless possibilities.
+</footer>
+
+<div id="toast"></div>
+
+<script>
+
+// =====================================
+// DATA AND STORAGE
+// =====================================
+
+const defaults = {
+    clicks:0,
+    notes:"",
+    tasks:[],
+    achievements:[],
+    bestScore:0,
+    accent:"#a56cff",
+    theme:"dark",
+    visits:0
+};
+
+let data;
+
+try {
+    data = {...defaults,...JSON.parse(localStorage.getItem("chaosData")||"{}")};
+    if(!Array.isArray(data.tasks)) data.tasks=[];
+    if(!Array.isArray(data.achievements)) data.achievements=[];
+} catch {
+    data={...defaults};
+}
+
+function saveData() {
+    localStorage.setItem("chaosData",JSON.stringify(data));
+}
+
+function toast(message) {
+    const t=document.getElementById("toast");
+    t.textContent=message;
+    t.style.display="block";
+    clearTimeout(toast.timeout);
+    toast.timeout=setTimeout(()=>t.style.display="none",2500);
+}
+
+// =====================================
+// NAVIGATION
+// =====================================
+
+function showPage(id,button) {
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    if(button) button.classList.add("active");
+
+    data.clicks++;
+    saveData();
+    updateDashboard();
+
+    if(id==="calendar") renderCalendar();
+    if(id==="achievements") renderAchievements();
+}
+
+function secret() {
+    showPage("secretRoom",document.querySelector("nav button:last-child"));
+    unlock("secret");
+}
+
+function searchPages() {
+    const query=document.getElementById("siteSearch").value.toLowerCase();
+    const results=document.getElementById("searchResults");
+
+    const pages=[
+        ["Dashboard","home"],
+        ["Random generator","random"],
+        ["Mini games","games"],
+        ["Color laboratory","colors"],
+        ["Notes","notes"],
+        ["Calculator","calculator"],
+        ["Task manager","tasks"],
+        ["Extra tools","tools"],
+        ["Calendar","calendar"],
+        ["Simulator","simulator"],
+        ["Achievements","achievements"],
+        ["Settings","settings"]
+    ];
+
+    const matches=pages.filter(p=>p[0].toLowerCase().includes(query));
+
+    results.innerHTML="";
+    matches.forEach(p=>{
+        const b=document.createElement("button");
+        b.className="action";
+        b.textContent=p[0];
+        b.onclick=()=>showPage(p[1],null);
+        results.appendChild(b);
+    });
+
+    if(!matches.length) results.textContent="No matching sections found.";
+}
+
+// =====================================
+// CLOCK AND DASHBOARD
+// =====================================
+
+function updateClock() {
+    const now=new Date();
+    document.getElementById("clock").textContent=now.toLocaleString();
+    document.getElementById("time").textContent=now.toLocaleTimeString();
+}
+
+function updateDashboard() {
+    document.getElementById("clicks").textContent=data.clicks;
+    document.getElementById("taskStat").textContent=data.tasks.filter(t=>t.done).length;
+    document.getElementById("achievementStat").textContent=data.achievements.length;
+    document.getElementById("bestScore").textContent=data.bestScore;
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+let startTime=Date.now();
+setInterval(()=>{
+    document.getElementById("uptime").textContent=
+        Math.floor((Date.now()-startTime)/1000)+"s";
+},1000);
+
+// =====================================
+// RANDOM GENERATORS
+// =====================================
+
+const quotes=[
+    "A potato is just a vegetable with ambition.",
+    "Somewhere, someone is eating cereal right now.",
+    "You are currently using a website.",
+    "The universe is suspiciously large.",
+    "Never trust a suspicious sandwich.",
+    "A duck has never paid rent.",
+    "There are probably more stars than you can count.",
+    "This sentence is completely unnecessary."
+];
+
+function newQuote() {
+    document.getElementById("quote").textContent=
+        quotes[Math.floor(Math.random()*quotes.length)];
+}
+
+newQuote();
+
+function randomNumber() {
+    document.getElementById("number").textContent=
+        Math.floor(Math.random()*1000);
+    unlock("number");
+}
+
+const lists={
+    name:["Alex","Jordan","Charlie","Morgan","Sam","Taylor","Riley"],
+    word:["Galaxy","Banana","Thunder","Mystery","Keyboard","Planet"],
+    animal:["Fox","Penguin","Elephant","Cat","Octopus","Dragon"],
+    planet:["Mars","Venus","Jupiter","Neptune","Saturn","Planet X"],
+    job:["Professional cloud watcher","Time traveler","Banana inspector","Dragon trainer"],
+    color:["Crimson","Emerald","Violet","Azure","Golden","Turquoise"],
+    sentence:[
+        "The elephant discovered a secret planet.",
+        "A mysterious banana controls the universe.",
+        "The keyboard has decided to become a musician.",
+        "Nobody understands the flying refrigerator."
+    ]
+};
+
+function generate(type) {
+    let output;
+
+    if(type==="number") output=Math.floor(Math.random()*100000);
+    else {
+        const list=lists[type];
+        output=list[Math.floor(Math.random()*list.length)];
+    }
+
+    document.getElementById("result").textContent=output;
+    unlock("generator");
+}
+
+function password() {
+    let length=Number(document.getElementById("passLength").value);
+
+    if(!Number.isInteger(length)||length<4||length>64) {
+        toast("Choose a length from 4 to 64.");
+        return;
+    }
+
+    const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+    const bytes=crypto.getRandomValues(new Uint8Array(length));
+    let result="";
+
+    for(let i=0;i<length;i++) result+=chars[bytes[i]%chars.length];
+
+    document.getElementById("passwordResult").textContent=result;
+    unlock("password");
+}
+
+function flipCoin() {
+    document.getElementById("coin").textContent=
+        Math.random()<.5?"HEADS":"TAILS";
+    unlock("coin");
+}
+
+function rollDice() {
+    document.getElementById("dice").textContent=
+        Math.floor(Math.random()*6)+1;
+}
+
+// =====================================
+// MINI GAMES
+// =====================================
+
+let secretNumber=Math.floor(Math.random()*100)+1;
+let attempts=0;
+let score=0;
+
+function newGame() {
+    secretNumber=Math.floor(Math.random()*100)+1;
+    attempts=0;
+    document.getElementById("guessResult").textContent="New game started!";
+    document.getElementById("guessAttempts").textContent="Attempts: 0";
+}
+
+function checkGuess() {
+    const guess=Number(document.getElementById("guess").value);
+
+    if(!Number.isInteger(guess)||guess<1||guess>100) {
+        document.getElementById("guessResult").textContent="Enter a number from 1 to 100.";
+        return;
+    }
+
+    attempts++;
+    document.getElementById("guessAttempts").textContent="Attempts: "+attempts;
+
+    if(guess===secretNumber) {
+        document.getElementById("guessResult").textContent="🎉 YOU WON!";
+        unlock("winner");
+    } else {
+        document.getElementById("guessResult").textContent=
+            guess<secretNumber?"Too low! Try again.":"Too high! Try again.";
+    }
+}
+
+function scoreClick() {
+    score++;
+    document.getElementById("score").textContent=score;
+
+    if(score>data.bestScore) {
+        data.bestScore=score;
+        saveData();
+        updateDashboard();
+    }
+
+    if(score===10) unlock("clicker");
+}
+
+function resetScore() {
+    score=0;
+    document.getElementById("score").textContent=0;
+}
+
+// Reaction test
+let reactionStart=0;
+let reactionTimeout=null;
+let reactionState="idle";
+
+function startReaction() {
+    clearTimeout(reactionTimeout);
+    reactionState="waiting";
+    document.getElementById("reactionMessage").textContent="Wait for green...";
+    document.getElementById("reactionResult").textContent="";
+
+    reactionTimeout=setTimeout(()=>{
+        reactionState="ready";
+        reactionStart=performance.now();
+        document.getElementById("reactionMessage").textContent="🟢 CLICK NOW!";
+    },1500+Math.random()*3500);
+}
+
+function stopReaction() {
+    if(reactionState==="waiting") {
+        clearTimeout(reactionTimeout);
+        reactionState="idle";
+        document.getElementById("reactionResult").textContent="Too early! Try again.";
+    } else if(reactionState==="ready") {
+        const result=Math.round(performance.now()-reactionStart);
+        reactionState="idle";
+        document.getElementById("reactionResult").textContent=result+" milliseconds!";
+        if(result<250) unlock("fast");
+    } else {
+        document.getElementById("reactionResult").textContent="Start the test first.";
+    }
+}
+
+// =====================================
+// COLOR LABORATORY
+// =====================================
+
+function newColor() {
+    const color="#"+Math.floor(Math.random()*16777215).toString(16).padStart(6,"0");
+    document.getElementById("colorBox").style.background=color;
+    document.getElementById("colorCode").textContent=color;
+    unlock("artist");
+}
+
+async function copyColor() {
+    try {
+        await navigator.clipboard.writeText(document.getElementById("colorCode").textContent);
+        toast("Color copied!");
+    } catch {
+        toast("Clipboard unavailable in this browser.");
+    }
+}
+
+function mixColors() {
+    const a=document.getElementById("colorOne").value;
+    const b=document.getElementById("colorTwo").value;
+
+    const mixed="#"+[1,3,5].map(i=>{
+        const x=parseInt(a.slice(i,i+2),16);
+        const y=parseInt(b.slice(i,i+2),16);
+        return Math.round((x+y)/2).toString(16).padStart(2,"0");
+    }).join("");
+
+    document.getElementById("mixBox").style.background=mixed;
+    document.getElementById("mixResult").textContent=mixed;
+}
+
+// =====================================
+// NOTES
+// =====================================
+
+const notesText=document.getElementById("notesText");
+notesText.value=data.notes||"";
+
+function saveNotes() {
+    data.notes=notesText.value;
+    saveData();
+    document.getElementById("saveStatus").textContent="Notes saved!";
+    unlock("writer");
+}
+
+function clearNotes() {
+    if(confirm("Delete your notes?")) {
+        notesText.value="";
+        data.notes="";
+        saveData();
+        document.getElementById("saveStatus").textContent="Notes cleared.";
+    }
+}
+
+// =====================================
+// CALCULATOR
+// =====================================
+
+function calculate() {
+    const expression=document.getElementById("calcDisplay").value.trim();
+
+    if(!expression||! /^[0-9+\-*/().%\s]+$/.test(expression)) {
+        document.getElementById("calcResult").textContent="Invalid calculation.";
+        return;
+    }
+
+    try {
+        const result=Function('"use strict";return ('+expression+')')();
+        document.getElementById("calcResult").textContent=
+            Number.isFinite(result)?result:"Invalid result.";
+    } catch {
+        document.getElementById("calcResult").textContent="Invalid calculation.";
+    }
+}
+
+function quickCalc(type) {
+    let result;
+
+    if(type==="pi") result=Math.PI;
+    if(type==="square") result=Math.sqrt(144);
+    if(type==="random") result=Math.random();
+
+    document.getElementById("quickResult").textContent=result;
+}
+
+// =====================================
+// TASK MANAGER
+// =====================================
+
+function addTask() {
+    const input=document.getElementById("taskInput");
+    const text=input.value.trim();
+
+    if(!text) {
+        toast("Write a task first.");
+        return;
+    }
+
+    data.tasks.push({
+        id:Date.now()+Math.random(),
+        text,
+        priority:document.getElementById("taskPriority").value,
+        done:false
+    });
+
+    input.value="";
+    saveData();
+    renderTasks();
+    toast("Task added!");
+    unlock("organizer");
+}
+
+function renderTasks() {
+    const list=document.getElementById("taskList");
+    list.replaceChildren();
+
+    data.tasks.forEach(task=>{
+        const row=document.createElement("div");
+        row.className="task";
+
+        const checkbox=document.createElement("input");
+        checkbox.type="checkbox";
+        checkbox.checked=task.done;
+
+        checkbox.onchange=()=>{
+            task.done=checkbox.checked;
+            saveData();
+            renderTasks();
+            if(task.done) unlock("task");
+        };
+
+        const span=document.createElement("span");
+        span.textContent=task.text+" ["+task.priority+"]";
+        if(task.done) span.className="done";
+
+        const remove=document.createElement("button");
+        remove.className="action";
+        remove.textContent="Delete";
+        remove.onclick=()=>{
+            data.tasks=data.tasks.filter(t=>t.id!==task.id);
+            saveData();
+            renderTasks();
+        };
+
+        row.append(checkbox,span,remove);
+        list.appendChild(row);
+    });
+
+    const completed=data.tasks.filter(t=>t.done).length;
+    const total=data.tasks.length;
+    const percent=total?Math.round(completed/total*100):0;
+
+    document.getElementById("taskProgress").textContent=
+        completed+" of "+total+" tasks completed ("+percent+"%)";
+
+    document.getElementById("taskBar").style.width=percent+"%";
+    updateDashboard();
+}
+
+function clearCompleted() {
+    data.tasks=data.tasks.filter(t=>!t.done);
+    saveData();
+    renderTasks();
+}
+
+renderTasks();
+
+// =====================================
+// STOPWATCH
+// =====================================
+
+let watchElapsed=0;
+let watchStart=0;
+let watchInterval=null;
+
+function watchDisplay() {
+    const elapsed=watchElapsed+(watchStart?Date.now()-watchStart:0);
+    const seconds=elapsed/1000;
+    const mins=Math.floor(seconds/60);
+    const secs=Math.floor(seconds%60);
+    const tenths=Math.floor(seconds%1*10);
+
+    document.getElementById("stopwatch").textContent=
+        String(mins).padStart(2,"0")+":"+
+        String(secs).padStart(2,"0")+"."+tenths;
+}
+
+function startWatch() {
+    if(watchStart) return;
+    watchStart=Date.now();
+    watchInterval=setInterval(watchDisplay,100);
+}
+
+function pauseWatch() {
+    if(!watchStart) return;
+    watchElapsed+=Date.now()-watchStart;
+    watchStart=0;
+    clearInterval(watchInterval);
+    watchDisplay();
+}
+
+function resetWatch() {
+    pauseWatch();
+    watchElapsed=0;
+    watchDisplay();
+}
+
+// =====================================
+// COUNTDOWN
+// =====================================
+
+let timerInterval=null;
+let timerRemaining=0;
+
+function startTimer() {
+    stopTimer();
+
+    const seconds=Number(document.getElementById("timerSeconds").value);
+    if(!Number.isInteger(seconds)||seconds<1||seconds>86400) {
+        toast("Enter 1 to 86400 seconds.");
+        return;
+    }
+
+    timerRemaining=seconds;
+    document.getElementById("timerDisplay").textContent=timerRemaining;
+
+    timerInterval=setInterval(()=>{
+        timerRemaining--;
+        document.getElementById("timerDisplay").textContent=timerRemaining;
+
+        if(timerRemaining<=0) {
+            stopTimer();
+            document.getElementById("timerDisplay").textContent="TIME UP!";
+            sound(660);
+            toast("Countdown finished!");
+        }
+    },1000);
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval=null;
+}
+
+// =====================================
+// SOUND LAB
+// =====================================
+
+function sound(frequency) {
+    try {
+        const AudioContext=window.AudioContext||window.webkitAudioContext;
+        const ctx=new AudioContext();
+        const oscillator=ctx.createOscillator();
+        const gain=ctx.createGain();
+
+        oscillator.frequency.value=frequency;
+        oscillator.type="sine";
+
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+
+        gain.gain.setValueAtTime(.15,ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);
+
+        oscillator.start();
+        oscillator.stop(ctx.currentTime+.35);
+        oscillator.onended=()=>ctx.close();
+    } catch {
+        toast("Audio unavailable.");
+    }
+}
+
+// =====================================
+// TEXT ANALYZER
+// =====================================
+
+function analyze() {
+    const text=document.getElementById("analyzeText").value;
+    const words=text.trim()?text.trim().split(/\s+/).length:0;
+    const characters=text.length;
+    const sentences=text.split(/[.!?]+/).filter(s=>s.trim()).length;
+
+    document.getElementById("analysisResult").textContent=
+        "Words: "+words+" | Characters: "+characters+" | Sentences: "+sentences;
+}
+
+// =====================================
+// CALENDAR
+// =====================================
+
+let calendarDate=new Date();
+
+function changeMonth(amount) {
+    calendarDate.setMonth(calendarDate.getMonth()+amount);
+    renderCalendar();
+}
+
+function renderCalendar() {
+    const year=calendarDate.getFullYear();
+    const month=calendarDate.getMonth();
+
+    document.getElementById("monthTitle").textContent=
+        calendarDate.toLocaleString("default",{month:"long",year:"numeric"});
+
+    const grid=document.getElementById("calendarGrid");
+    grid.replaceChildren();
+
+    const first=new Date(year,month,1).getDay();
+    const days=new Date(year,month+1,0).getDate();
+
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(day=>{
+        const cell=document.createElement("div");
+        cell.className="card";
+        cell.textContent=day;
+        grid.appendChild(cell);
+    });
+
+    for(let i=0;i<first;i++) {
+        const empty=document.createElement("div");
+        grid.appendChild(empty);
+    }
+
+    for(let day=1;day<=days;day++) {
+        const cell=document.createElement("button");
+        cell.className="action";
+        cell.style.minHeight="55px";
+        cell.textContent=day;
+
+        const today=new Date();
+        if(day===today.getDate()&&month===today.getMonth()&&year===today.getFullYear()) {
+            cell.style.outline="3px solid white";
+        }
+
+        cell.onclick=()=>toast("Selected "+day+" "+calendarDate.toLocaleString("default",{month:"long"})+" "+year);
+        grid.appendChild(cell);
+    }
+}
+
+// =====================================
+// ENVIRONMENT SIMULATOR
+// =====================================
+
+function environment() {
+    const places=["Crystal desert","Floating forest","Underground ocean","Frozen moon","Volcanic island","Purple jungle"];
+    const weather=["Heavy rain","Sunny skies","Electric storms","Snowfall","Strange purple fog"];
+    const creatures=["Giant butterflies","Robotic birds","Invisible fish","Talking trees","Tiny dragons"];
+    const temperatures=Math.floor(Math.random()*80)-30;
+
+    const place=places[Math.floor(Math.random()*places.length)];
+    const weatherType=weather[Math.floor(Math.random()*weather.length)];
+    const creature=creatures[Math.floor(Math.random()*creatures.length)];
+
+    document.getElementById("environment").textContent=place;
+    document.getElementById("environmentDescription").textContent=
+        weatherType+". Temperature: "+temperatures+"°C. Local wildlife: "+creature+".";
+    unlock("explorer");
+}
+
+// =====================================
+// ACHIEVEMENTS
+// =====================================
+
+const achievementDefinitions=[
+    ["generator","🎲","Curious mind","Use the random generator."],
+    ["number","🔢","Number machine","Generate a random number."],
+    ["password","🔐","Code maker","Generate a password."],
+    ["coin","🪙","Decision maker","Flip a coin."],
+    ["winner","🏆","Champion","Win the guessing game."],
+    ["clicker","👆","Click enthusiast","Click 10 times in the challenge."],
+    ["fast","⚡","Lightning reflexes","Get a reaction under 250ms."],
+    ["artist","🎨","Artist","Generate a color."],
+    ["writer","📝","Writer","Save your notes."],
+    ["organizer","📋","Organizer","Create a task."],
+    ["task","✅","Task master","Complete a task."],
+    ["secret","🔒","Explorer of secrets","Find the secret room."],
+    ["explorer","🌎","World explorer","Generate an environment."]
+];
+
+function unlock(id) {
+    if(data.achievements.includes(id)) return;
+
+    data.achievements.push(id);
+    saveData();
+    updateDashboard();
+    toast("🏆 Achievement unlocked!");
+
+    if(document.getElementById("achievements").classList.contains("active")) {
+        renderAchievements();
+    }
+}
+
+function renderAchievements() {
+    const list=document.getElementById("achievementList");
+    list.replaceChildren();
+
+    achievementDefinitions.forEach(a=>{
+        const unlocked=data.achievements.includes(a[0]);
+        const card=document.createElement("div");
+        card.className="task";
+
+        const title=document.createElement("strong");
+        title.textContent=(unlocked?a[1]:"🔒")+" "+a[2];
+
+        const description=document.createElement("span");
+        description.textContent=unlocked?a[3]:"Not unlocked yet.";
+
+        card.append(title,description);
+        list.appendChild(card);
+    });
+}
+
+// =====================================
+// SETTINGS
+// =====================================
+
+function changeAccent() {
+    const color=document.getElementById("accentPicker").value;
+    data.accent=color;
+    applySettings();
+    saveData();
+    toast("Accent color changed!");
+}
+
+function toggleTheme() {
+    data.theme=data.theme==="dark"?"light":"dark";
+    applySettings();
+    saveData();
+}
+
+function applySettings() {
+    document.documentElement.style.setProperty("--accent",data.accent);
+
+    if(data.theme==="light") {
+        document.documentElement.style.setProperty("--bg","#f1f1f5");
+        document.documentElement.style.setProperty("--panel","#ffffff");
+        document.documentElement.style.setProperty("--text","#202030");
+        document.documentElement.style.setProperty("--muted","#666677");
+        document.documentElement.style.setProperty("--border","#dddded");
+    } else {
+        document.documentElement.style.setProperty("--bg","#10101d");
+        document.documentElement.style.setProperty("--panel","#1d1d30");
+        document.documentElement.style.setProperty("--text","#ffffff");
+        document.documentElement.style.setProperty("--muted","#aaaac0");
+        document.documentElement.style.setProperty("--border","#393951");
+    }
+
+    document.getElementById("accentPicker").value=data.accent;
+    document.getElementById("themeStatus").textContent=
+        "Current theme: "+data.theme;
+}
+
+function spin() {
+    document.body.style.transform="rotate("+(Math.random()*10-5)+"deg)";
+    document.body.style.transition="1s";
+}
+
+function secretMessage() {
+    const messages=[
+        "The secret is that there is no secret.",
+        "You have discovered absolutely nothing.",
+        "Somewhere, a potato is watching.",
+        "Project Chaos is becoming self-aware. Just kidding.",
+        "You weren't supposed to find this."
+    ];
+
+    document.getElementById("secretMessage").textContent=
+        messages[Math.floor(Math.random()*messages.length)];
+}
+
+// =====================================
+// EXPORT AND IMPORT
+// =====================================
+
+function exportData() {
+    const file=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(file);
+    const a=document.createElement("a");
+
+    a.href=url;
+    a.download="project-chaos-backup.json";
+    a.click();
+
+    URL.revokeObjectURL(url);
+    toast("Backup exported!");
+}
+
+function importData(event) {
+    const file=event.target.files[0];
+    if(!file) return;
+
+    const reader=new FileReader();
+
+    reader.onload=()=>{
+        try {
+            const imported=JSON.parse(reader.result);
+
+            if(!imported||typeof imported!=="object"||Array.isArray(imported)) {
+                throw new Error("Invalid backup");
+            }
+
+            data={...defaults,...imported};
+
+            if(!Array.isArray(data.tasks)||!Array.isArray(data.achievements)) {
+                throw new Error("Invalid backup data");
+            }
+
+            saveData();
+            location.reload();
+        } catch {
+            toast("Invalid backup file.");
+        }
+    };
+
+    reader.readAsText(file);
+    event.target.value="";
+}
+
+function resetEverything() {
+    if(confirm("Are you absolutely sure? This deletes your saved Project Chaos data.")) {
+        localStorage.removeItem("chaosData");
+        location.reload();
+    }
+}
+
+// =====================================
+// INITIALIZATION
+// =====================================
+
+applySettings();
+updateDashboard();
+renderTasks();
+renderAchievements();
+
+if(data.clicks===0) {
+    toast("Welcome to Project Chaos 2.0!");
+}
+
+</script>
+</body>
+</html>
